@@ -34,22 +34,20 @@ private fun generateCustomLightColorScheme(primaryColor: Color): ColorScheme {
     val hsv = FloatArray(3)
     android.graphics.Color.colorToHSV(primaryColor.toArgb(), hsv)
 
-    // Handle achromatic colors (black, white, grays where saturation is 0)
     val containerColor = if (hsv[1] < 0.05f) {
-        Color(0xFFF1F3F4) // Clean neutral light container
+        Color(0xFFF1F3F4)
     } else {
         val containerHsv = floatArrayOf(hsv[0], (hsv[1] * 0.15f).coerceAtMost(0.2f), 0.96f)
         Color(android.graphics.Color.HSVToColor(containerHsv))
     }
 
     val onContainerColor = if (hsv[1] < 0.05f) {
-        Color(0xFF1F1F1F) // Clean neutral dark text
+        Color(0xFF1F1F1F)
     } else {
         val onContainerHsv = floatArrayOf(hsv[0], (hsv[1] * 0.9f).coerceAtLeast(0.6f), 0.35f)
         Color(android.graphics.Color.HSVToColor(onContainerHsv))
     }
 
-    // High contrast onPrimary text
     val onPrimaryColor = if (primaryColor.luminance() > 0.5f) Color.Black else Color.White
 
     return lightColorScheme(
@@ -58,6 +56,7 @@ private fun generateCustomLightColorScheme(primaryColor: Color): ColorScheme {
         primaryContainer = containerColor,
         secondaryContainer = containerColor,
         onPrimary = onPrimaryColor,
+        onSecondary = onPrimaryColor,
         onPrimaryContainer = onContainerColor,
         onSecondaryContainer = onContainerColor
     )
@@ -75,7 +74,7 @@ private fun generateCustomDarkColorScheme(primaryColor: Color): ColorScheme {
     }
 
     val darkContainerColor = if (hsv[1] < 0.05f) {
-        Color(0xFF242424) // Clean neutral dark container
+        Color(0xFF242424)
     } else {
         val darkContainerHsv = floatArrayOf(hsv[0], (hsv[1] * 0.8f).coerceAtLeast(0.5f), 0.18f)
         Color(android.graphics.Color.HSVToColor(darkContainerHsv))
@@ -96,6 +95,7 @@ private fun generateCustomDarkColorScheme(primaryColor: Color): ColorScheme {
         primaryContainer = darkContainerColor,
         secondaryContainer = darkContainerColor,
         onPrimary = onPrimaryColor,
+        onSecondary = onPrimaryColor,
         onPrimaryContainer = darkOnContainerColor,
         onSecondaryContainer = darkOnContainerColor
     )
@@ -108,6 +108,8 @@ private fun getLightColorScheme(accent: String): ColorScheme {
             secondary = GreenSecondaryLight,
             primaryContainer = GreenContainerLight,
             secondaryContainer = GreenContainerLight,
+            onPrimary = Color.White,
+            onSecondary = Color.White,
             onPrimaryContainer = GreenOnContainerLight,
             onSecondaryContainer = GreenOnContainerLight
         )
@@ -116,6 +118,8 @@ private fun getLightColorScheme(accent: String): ColorScheme {
             secondary = OrangeSecondaryLight,
             primaryContainer = OrangeContainerLight,
             secondaryContainer = OrangeContainerLight,
+            onPrimary = Color.White,
+            onSecondary = Color.White,
             onPrimaryContainer = OrangeOnContainerLight,
             onSecondaryContainer = OrangeOnContainerLight
         )
@@ -124,6 +128,8 @@ private fun getLightColorScheme(accent: String): ColorScheme {
             secondary = PurpleSecondaryLight,
             primaryContainer = PurpleContainerLight,
             secondaryContainer = PurpleContainerLight,
+            onPrimary = Color.White,
+            onSecondary = Color.White,
             onPrimaryContainer = PurpleOnContainerLight,
             onSecondaryContainer = PurpleOnContainerLight
         )
@@ -132,6 +138,8 @@ private fun getLightColorScheme(accent: String): ColorScheme {
             secondary = BlueSecondaryLight,
             primaryContainer = BlueContainerLight,
             secondaryContainer = BlueContainerLight,
+            onPrimary = Color.White,
+            onSecondary = Color.White,
             onPrimaryContainer = BlueOnContainerLight,
             onSecondaryContainer = BlueOnContainerLight
         )
@@ -145,6 +153,8 @@ private fun getDarkColorScheme(accent: String): ColorScheme {
             secondary = GreenSecondaryDark,
             primaryContainer = GreenContainerDark,
             secondaryContainer = GreenContainerDark,
+            onPrimary = Color.Black,
+            onSecondary = Color.Black,
             onPrimaryContainer = GreenOnContainerDark,
             onSecondaryContainer = GreenOnContainerDark
         )
@@ -153,6 +163,8 @@ private fun getDarkColorScheme(accent: String): ColorScheme {
             secondary = OrangeSecondaryDark,
             primaryContainer = OrangeContainerDark,
             secondaryContainer = OrangeContainerDark,
+            onPrimary = Color.Black,
+            onSecondary = Color.Black,
             onPrimaryContainer = OrangeOnContainerDark,
             onSecondaryContainer = OrangeOnContainerDark
         )
@@ -161,6 +173,8 @@ private fun getDarkColorScheme(accent: String): ColorScheme {
             secondary = PurpleSecondaryDark,
             primaryContainer = PurpleContainerDark,
             secondaryContainer = PurpleContainerDark,
+            onPrimary = Color.Black,
+            onSecondary = Color.Black,
             onPrimaryContainer = PurpleOnContainerDark,
             onSecondaryContainer = PurpleOnContainerDark
         )
@@ -169,6 +183,8 @@ private fun getDarkColorScheme(accent: String): ColorScheme {
             secondary = BlueSecondaryDark,
             primaryContainer = BlueContainerDark,
             secondaryContainer = BlueContainerDark,
+            onPrimary = Color.Black,
+            onSecondary = Color.Black,
             onPrimaryContainer = BlueOnContainerDark,
             onSecondaryContainer = BlueOnContainerDark
         )
@@ -196,12 +212,10 @@ fun WakeyWakeyTheme(
 
     DisposableEffect(sharedPrefs) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
-            if (key == "theme_mode") {
-                themeMode = prefs.getString("theme_mode", "system") ?: "system"
-            } else if (key == "accent_theme") {
-                accentTheme = prefs.getString("accent_theme", "blue") ?: "blue"
-            } else if (key == "custom_accent_hex") {
-                customHex = prefs.getString("custom_accent_hex", "#1E88E5") ?: "#1E88E5"
+            when (key) {
+                "theme_mode" -> themeMode = prefs.getString("theme_mode", "system") ?: "system"
+                "accent_theme" -> accentTheme = prefs.getString("accent_theme", "blue") ?: "blue"
+                "custom_accent_hex" -> customHex = prefs.getString("custom_accent_hex", "#1E88E5") ?: "#1E88E5"
             }
         }
         sharedPrefs.registerOnSharedPreferenceChangeListener(listener)

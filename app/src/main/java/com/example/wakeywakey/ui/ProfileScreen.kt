@@ -1,5 +1,6 @@
 package com.example.wakeywakey.ui
 
+import com.example.wakeywakey.BuildConfig
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -43,6 +44,8 @@ import androidx.compose.material.icons.filled.BatterySaver
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Feedback
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Headset
 import androidx.compose.material.icons.filled.MusicNote
@@ -736,6 +739,63 @@ private fun MainProfileView(
                     tint = MaterialTheme.colorScheme.onSecondaryContainer
                 )
             }
+        }
+
+        // Application About Footer
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            // Feedback Survey Form Link (Placeholder URL)
+            val feedbackFormUrl = "https://docs.google.com/forms/d/e/1FAIpQLSekJ_7PtWAHUhhCdSPXIkNaH_l_AykTCX6nJR2MNOBkx2Kzfg/viewform?usp=dialog"
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                modifier = Modifier
+                    .padding(bottom = 4.dp)
+                    .clickable {
+                        try {
+                            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(feedbackFormUrl))
+                            context.startActivity(intent)
+                        } catch (_: Exception) {
+                        }
+                    }
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Feedback,
+                        contentDescription = "Feedback Survey",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Share App Feedback / Survey Form",
+                        style = MaterialTheme.typography.labelMedium.copy(textDecoration = TextDecoration.Underline),
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+            }
+
+            Text(
+                text = "WakeyWakey v${BuildConfig.VERSION_NAME}",
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = "Location Tracking and Proximity Destination Alert",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                textAlign = TextAlign.Center
+            )
         }
     }
 }

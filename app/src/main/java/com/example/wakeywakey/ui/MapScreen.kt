@@ -107,6 +107,7 @@ import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.CustomZoomButtonsController
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.CopyrightOverlay
+import org.osmdroid.views.overlay.infowindow.InfoWindow
 import org.osmdroid.views.overlay.MapEventsOverlay
 import org.osmdroid.views.overlay.Marker
 import org.osmdroid.views.overlay.Polyline
@@ -867,6 +868,7 @@ fun MapScreen(
                         // Map Tap Receiver to select a destination
                         val eventsOverlay = MapEventsOverlay(object : MapEventsReceiver {
                             override fun singleTapConfirmedHelper(p: GeoPoint): Boolean {
+                                InfoWindow.closeAllInfoWindowsOn(this@apply)
                                 viewModel.updateSelectedLocation(LocationCoordinates(p.latitude, p.longitude))
                                 if (isRouteShowing) {
                                     viewModel.updateRoutePoints(emptyList())
@@ -884,7 +886,8 @@ fun MapScreen(
                     }
                 },
                 update = { mapView ->
-                    // Clear previous markers
+                    // Close lingering info windows & clear previous markers
+                    InfoWindow.closeAllInfoWindowsOn(mapView)
                     mapView.overlays.removeAll { it is Marker }
 
                     // 1. Current Location Marker
