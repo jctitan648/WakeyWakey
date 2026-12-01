@@ -47,6 +47,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import java.util.Locale
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+
 @Composable
 fun FavoritesScreen(
     onSelectAndTrack: (FavoriteLocation) -> Unit,
@@ -54,6 +56,7 @@ fun FavoritesScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val currentLocation by viewModel.currentLocation.collectAsStateWithLifecycle()
     val sharedPrefs = remember(context) {
         context.getSharedPreferences("wakeywakey_prefs", Context.MODE_PRIVATE)
     }
@@ -297,10 +300,39 @@ fun FavoritesScreen(
                                 }
                             }
 
+                            if (currentLocation != null) {
+                                val results = FloatArray(1)
+                                android.location.Location.distanceBetween(
+                                    currentLocation!!.latitude,
+                                    currentLocation!!.longitude,
+                                    favorite.latitude,
+                                    favorite.longitude,
+                                    results
+                                )
+                                val distMeters = results[0]
+                                val directKm = distMeters / 1000.0f
+                                val distStr = if (distMeters >= 1000f) {
+                                    String.format(Locale.getDefault(), "%.1f km", directKm)
+                                } else {
+                                    "${distMeters.toInt()}m"
+                                }
+
+                                // Winding road route distance factor (~1.4x) at 15 km/h urban commute speed
+                                val roadKm = directKm * 1.4f
+                                val estMins = ((roadKm / 15.0f) * 60.0f).toInt().coerceAtLeast(1)
+
+                                Text(
+                                    text = "📍 $distStr away • ⏱️ Est. $estMins min commute",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+
                             Text(
                                 text = if (isHideCoordinates) "Lat: •••••, Lng: •••••"
                                 else "Lat: ${String.format(Locale.getDefault(), "%.5f", favorite.latitude)}, Lng: ${String.format(Locale.getDefault(), "%.5f", favorite.longitude)}",
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
 

@@ -1131,6 +1131,22 @@ fun MapScreen(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
+                                    val matchingFavorite = remember(displayedTarget, favoritesList) {
+                                        if (displayedTarget == null) null
+                                        else favoritesList.firstOrNull {
+                                            abs(it.latitude - displayedTarget.latitude) < 0.0001 &&
+                                                    abs(it.longitude - displayedTarget.longitude) < 0.0001
+                                        }
+                                    }
+
+                                    val headerTitle = when {
+                                        isTrackingActive && selectedLocation == lockedTargetLocation -> {
+                                            if (matchingFavorite != null) "Active Tracked: ${matchingFavorite.title}" else "Active Tracked Destination"
+                                        }
+                                        matchingFavorite != null -> "Selected: ${matchingFavorite.title}"
+                                        else -> "Selected Location"
+                                    }
+
                                     Icon(
                                         imageVector = Icons.Default.Place,
                                         contentDescription = null,
@@ -1139,7 +1155,7 @@ fun MapScreen(
                                     )
                                     Spacer(modifier = Modifier.width(4.dp))
                                     Text(
-                                        text = if (isTrackingActive && selectedLocation == lockedTargetLocation) "Active Tracked Destination" else "Selected Location",
+                                        text = headerTitle,
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -1206,14 +1222,12 @@ fun MapScreen(
                                 // Valhalla Live Route Distance, Est Duration & Toll Info
                                 if (isRouteShowing && routeDetailsInfo != null) {
                                     val route = routeDetailsInfo!!
-                                    val distKm = route.distanceMeters / 1000.0
-                                    val valhallaMins = (route.durationSeconds / 60.0).toInt().coerceAtLeast(1)
-                                    val urbanModelMins = ((distKm / 25.0) * 60.0).toInt().coerceAtLeast(1)
-                                    val durationMins = maxOf(valhallaMins, urbanModelMins)
+                                    val roadDistKm = route.distanceMeters / 1000.0
+                                    val durationMins = ((roadDistKm / 15.0) * 60.0).toInt().coerceAtLeast(1)
                                     val tollBadge = if (route.hasToll) " • 🎫 Toll Road" else " • No Tolls"
 
                                     Text(
-                                        text = "🛣️ Valhalla Route: ${String.format(Locale.getDefault(), "%.2f", distKm)} km • Est. $durationMins min drive$tollBadge",
+                                        text = "🛣️ Valhalla Route: ${String.format(Locale.getDefault(), "%.2f", roadDistKm)} km • Est. $durationMins min drive$tollBadge",
                                         style = MaterialTheme.typography.bodySmall,
                                         fontWeight = FontWeight.Bold,
                                         color = MaterialTheme.colorScheme.primary

@@ -1,5 +1,8 @@
 package com.example.wakeywakey.ui
 
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -13,6 +16,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -44,6 +48,7 @@ import androidx.compose.material.icons.filled.Headset
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stop
@@ -54,6 +59,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -74,6 +80,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -101,6 +109,7 @@ fun ProfileScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MainProfileView(
     onOpenPreferences: () -> Unit,
@@ -536,7 +545,7 @@ private fun MainProfileView(
             }
         }
 
-        // Distance Threshold Slider Card with Double-Tap Custom Dialog
+        // Proximity Radar Distance Card (Vector Scope + Custom Pin Thumb Slider)
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
@@ -546,7 +555,7 @@ private fun MainProfileView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -567,30 +576,6 @@ private fun MainProfileView(
                             fontWeight = FontWeight.Bold
                         )
                     }
-
-                    // Double-tapable distance badge
-                    Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        modifier = Modifier
-                            .pointerInput(Unit) {
-                                detectTapGestures(
-                                    onDoubleTap = {
-                                        dialogInputText = alertThresholdMeters.toInt().toString()
-                                        dialogError = null
-                                        showCustomDialog = true
-                                    }
-                                )
-                            }
-                    ) {
-                        Text(
-                            text = "${alertThresholdMeters.toInt()} meters",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
-                    }
                 }
 
                 Text(
@@ -599,24 +584,104 @@ private fun MainProfileView(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
+                // Vector Radar Scope Canvas
+                ProximityRadarScope(
+                    thresholdMeters = alertThresholdMeters,
+                    onDoubleTapBadge = {
+                        dialogInputText = alertThresholdMeters.toInt().toString()
+                        dialogError = null
+                        showCustomDialog = true
+                    }
+                )
+
+                // Custom Location Pin Thumb Slider with Granular Short Steps (50m..500m) + Clean 100m Steps (600m..1000m)
+                val sliderStepsList = remember {
+                    listOf(50, 100, 150, 200, 250, 300, 350, 400, 450, 500, 600, 700, 800, 900, 1000)
+                }
+                val currentStepIndex = remember(alertThresholdMeters) {
+                    val targetVal = alertThresholdMeters.roundToInt()
+                    sliderStepsList.indices.minByOrNull { abs(sliderStepsList[it] - targetVal) }?.toFloat() ?: 3f
+                }
+
                 Slider(
-                    value = alertThresholdMeters.coerceIn(50f, 1000f),
-                    onValueChange = { newValue ->
-                        alertThresholdMeters = newValue
-                        sharedPrefs.edit().putFloat("alert_threshold_meters", newValue).apply()
+                    value = currentStepIndex,
+                    onValueChange = { newIdx ->
+                        val idx = newIdx.roundToInt().coerceIn(0, sliderStepsList.lastIndex)
+                        val selectedMeters = sliderStepsList[idx].toFloat()
+                        alertThresholdMeters = selectedMeters
+                        sharedPrefs.edit().putFloat("alert_threshold_meters", selectedMeters).apply()
                     },
-                    valueRange = 50f..1000f,
-                    steps = 18,
+                    valueRange = 0f..sliderStepsList.lastIndex.toFloat(),
+                    steps = sliderStepsList.size - 2,
+                    thumb = {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.primary,
+                            shadowElevation = 4.dp,
+                            modifier = Modifier.size(30.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.Default.Place,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                // Interactive Tap-to-Snap Indicator Labels aligned to Slider Thumb Ticks
+                androidx.compose.foundation.layout.BoxWithConstraints(
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("50m", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("500m", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("1000m", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val totalWidth = maxWidth
+                    val thumbRadius = 15.dp
+                    val activeTrackWidth = totalWidth - (thumbRadius * 2)
+                    val currentSelectedInt = alertThresholdMeters.roundToInt()
+
+                    val indicatorLabels = listOf(
+                        Triple("50m", 50, 0f / 14f),
+                        Triple("100m", 100, 1f / 14f),
+                        Triple("200m", 200, 3f / 14f),
+                        Triple("500m", 500, 9f / 14f),
+                        Triple("1000m", 1000, 14f / 14f)
+                    )
+
+                    indicatorLabels.forEach { (textLabel, distVal, fraction) ->
+                        val isSelected = currentSelectedInt == distVal
+                        val labelCenterX = thumbRadius + (activeTrackWidth * fraction)
+
+                        val approxLabelHalfWidth = when (textLabel.length) {
+                            3 -> 11.dp
+                            4 -> 15.dp
+                            else -> 19.dp
+                        }
+
+                        val nudgeOffset = when (distVal) {
+                            100 -> 8.dp
+                            200 -> 10.dp
+                            else -> 0.dp
+                        }
+
+                        val startPadding = (labelCenterX - approxLabelHalfWidth + nudgeOffset).coerceAtLeast(0.dp)
+
+                        Text(
+                            text = textLabel,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .align(Alignment.CenterStart)
+                                .padding(start = startPadding)
+                                .clickable {
+                                    alertThresholdMeters = distVal.toFloat()
+                                    sharedPrefs.edit().putFloat("alert_threshold_meters", distVal.toFloat()).apply()
+                                }
+                        )
+                    }
                 }
             }
         }
@@ -669,6 +734,86 @@ private fun MainProfileView(
                     imageVector = Icons.Default.ChevronRight,
                     contentDescription = "Open Preferences",
                     tint = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProximityRadarScope(
+    thresholdMeters: Float,
+    onDoubleTapBadge: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val primaryContainer = MaterialTheme.colorScheme.primaryContainer
+    val onPrimaryContainer = MaterialTheme.colorScheme.onPrimaryContainer
+    val gridLineColor = primaryColor.copy(alpha = 0.2f)
+    val alertFillColor = primaryColor.copy(alpha = 0.25f)
+
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(130.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val centerX = size.width / 2f
+            val centerY = size.height / 2f
+            val maxRadius = (minOf(size.width, size.height) / 2f) * 0.82f
+
+            // Concentric Grid Radar Rings
+            drawCircle(color = gridLineColor, radius = maxRadius * 0.33f, center = Offset(centerX, centerY), style = Stroke(width = 1.5.dp.toPx()))
+            drawCircle(color = gridLineColor, radius = maxRadius * 0.66f, center = Offset(centerX, centerY), style = Stroke(width = 1.5.dp.toPx()))
+            drawCircle(color = gridLineColor, radius = maxRadius, center = Offset(centerX, centerY), style = Stroke(width = 2.dp.toPx()))
+
+            // Crosshair axis lines
+            drawLine(color = gridLineColor, start = Offset(centerX - maxRadius, centerY), end = Offset(centerX + maxRadius, centerY), strokeWidth = 1.dp.toPx())
+            drawLine(color = gridLineColor, start = Offset(centerX, centerY - maxRadius), end = Offset(centerX, centerY + maxRadius), strokeWidth = 1.dp.toPx())
+
+            // Scaling Alert Radius Ring based on thresholdMeters
+            val normalizedRatio = (thresholdMeters.coerceIn(50f, 1000f) / 1000f).coerceIn(0.12f, 1.0f)
+            val currentAlertRadius = maxRadius * normalizedRatio
+
+            // Alert Fill Circle & Outline Ring
+            drawCircle(color = alertFillColor, radius = currentAlertRadius, center = Offset(centerX, centerY))
+            drawCircle(color = primaryColor, radius = currentAlertRadius, center = Offset(centerX, centerY), style = Stroke(width = 3.dp.toPx()))
+        }
+
+        // Center Target Destination Icon & Double-tapable Distance Badge
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Place,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(22.dp)
+            )
+
+            Spacer(modifier = Modifier.height(2.dp))
+
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = primaryContainer,
+                shadowElevation = 3.dp,
+                modifier = Modifier
+                    .pointerInput(Unit) {
+                        detectTapGestures(
+                            onDoubleTap = { onDoubleTapBadge() }
+                        )
+                    }
+            ) {
+                Text(
+                    text = "📍 Alert Radius: ${thresholdMeters.toInt()}m",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = onPrimaryContainer,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
                 )
             }
         }

@@ -247,10 +247,11 @@ class TrackingForegroundService : Service() {
         } else {
             val distText = "Distance: ${alertThreshold.toInt()}m / ${distMeters.toInt()}m"
 
-            // Solution B: Urban Commute Model (25 km/h urban average, blended with live speed if fast)
-            val distKm = distMeters / 1000.0f
-            val effectiveSpeedKmh = if (speedKmh >= 20.0f) (speedKmh * 0.4f + 25.0f * 0.6f) else 25.0f
-            val timeEstMins = ((distKm / effectiveSpeedKmh) * 60.0f).toInt().coerceAtLeast(1)
+            // Road Route Distance Winding Commute Model (~1.4x road factor at 15 km/h urban speed)
+            val directKm = distMeters / 1000.0f
+            val roadKm = directKm * 1.4f
+            val effectiveSpeedKmh = if (speedKmh >= 20.0f) (speedKmh * 0.4f + 15.0f * 0.6f) else 15.0f
+            val timeEstMins = ((roadKm / effectiveSpeedKmh) * 60.0f).toInt().coerceAtLeast(1)
 
             val speedText = if (speedKmh >= 1.0f) " | ${speedKmh.toInt()} km/h" else ""
 
