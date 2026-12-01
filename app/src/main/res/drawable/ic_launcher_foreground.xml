@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Top Handle Arch (Bounded in Safe Zone) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M40,28 C46,18 62,18 68,28"
+        android:strokeWidth="3.5"
+        android:strokeColor="#1C1B1F"
+        android:strokeLineCap="round" />
+
+    <!-- Left Bell Button -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M39,30 C39,25 31,25 31,30 C31,35 39,35 39,30 Z"
+        android:strokeWidth="2.5"
+        android:strokeColor="#1C1B1F" />
+
+    <!-- Right Bell Button -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M77,30 C77,25 69,25 69,30 C69,35 77,35 77,30 Z"
+        android:strokeWidth="2.5"
+        android:strokeColor="#1C1B1F" />
+
+    <!-- Clock Legs (Bounded in Safe Zone) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M37,76 L29,88"
+        android:strokeWidth="4"
+        android:strokeColor="#1C1B1F"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M71,76 L79,88"
+        android:strokeWidth="4"
+        android:strokeColor="#1C1B1F"
+        android:strokeLineCap="round" />
+
+    <!-- Outer Clock Circle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,32 C67.25,32 78,42.75 78,56 C78,69.25 67.25,80 54,80 C40.75,80 30,69.25 30,56 C30,42.75 40.75,32 54,32 Z"
+        android:strokeWidth="3.5"
+        android:strokeColor="#1C1B1F" />
+
+    <!-- Hour Ticks (12, 3, 6, 9) -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,36 L54,41"
+        android:strokeWidth="2.5"
+        android:strokeColor="#1C1B1F"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,71 L54,76"
+        android:strokeWidth="2.5"
+        android:strokeColor="#1C1B1F"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34,56 L39,56"
+        android:strokeWidth="2.5"
+        android:strokeColor="#1C1B1F"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M69,56 L74,56"
+        android:strokeWidth="2.5"
+        android:strokeColor="#1C1B1F"
+        android:strokeLineCap="round" />
+
+    <!-- Red Target Location Pin Hand (pointing ~10 o'clock) -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M54,56 C47,52 38,42 43,36 C48,31 55,39 54,56 Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#B71C1C" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45,38 A1.5,1.5 0 1,1 44.99,38 Z" />
+
+    <!-- Blue Current Position Pin Hand (pointing ~2 o'clock) -->
+    <path
+        android:fillColor="#0288D1"
+        android:pathData="M54,56 C59,52 70,47 69,54 C68,60 58,58 54,56 Z"
+        android:strokeWidth="1.2"
+        android:strokeColor="#01579B" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M65,52 A1.5,1.5 0 1,1 64.99,52 Z" />
+
+    <!-- Center Clock Pivot Point -->
+    <path
+        android:fillColor="#1C1B1F"
+        android:pathData="M54,54 C55.1,54 56,54.9 56,56 C56,57.1 55.1,58 54,58 C52.9,58 52,57.1 52,56 C52,54.9 52.9,54 54,54 Z" />
+
+</vector>
